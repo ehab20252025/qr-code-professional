@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator Pro | منشئ QR احترافي</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- الشريط العلوي -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-qrcode"></i>
+                    <span>QR Pro</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#" class="active"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="#generator"><i class="fas fa-plus-circle"></i> إنشاء QR</a></li>
+                    <li><a href="#dashboard"><i class="fas fa-chart-bar"></i> لوحة التحكم</a></li>
+                    <li><a href="#templates"><i class="fas fa-layer-group"></i> القوالب</a></li>
+                    <li><a href="#analytics"><i class="fas fa-chart-pie"></i> التحليلات</a></li>
+                </ul>
+                <div class="user-menu">
+                    <button class="btn btn-secondary" id="themeToggle">
+                        <i class="fas fa-moon"></i> الوضع الداكن
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- القسم الرئيسي -->
+    <main class="main-content">
+        <div class="container">
+            <!-- رأس الصفحة -->
+            <section class="hero">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        <i class="fas fa-magic"></i> أنشئ رموز QR احترافية
+                    </h1>
+                    <p class="hero-subtitle">
+                        قم بتصميم رموز QR مذهلة مع خيارات متقدمة للون، الشكل، الشعار، والتتبع الكامل
+                    </p>
+                    <div class="hero-stats">
+                        <div class="stat-card">
+                            <i class="fas fa-qrcode"></i>
+                            <span id="totalQrCount">0</span>
+                            <small>QR تم إنشاؤها</small>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-eye"></i>
+                            <span id="totalScanCount">0</span>
+                            <small>مرة تم مسحها</small>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-users"></i>
+                            <span id="todayQrCount">0</span>
+                            <small>QR اليوم</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="qr-preview" id="heroQrPreview">
+                        <!-- سيتم عرض QR هنا -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- منشئ QR -->
+            <section id="generator" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-cogs"></i> منشئ QR Code المتقدم
+                </h2>
+                
+                <div class="generator-container">
+                    <!-- العمود الأيمن: إدخال البيانات -->
+                    <div class="generator-sidebar">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-edit"></i> بيانات QR Code</h3>
+                            </div>
+                            <div class="card-body">
+                                <!-- نوع المحتوى -->
+                                <div class="form-group">
+                                    <label for="qrType">
+                                        <i class="fas fa-list"></i> نوع المحتوى
+                                    </label>
+                                    <select id="qrType" class="form-control">
+                                        <option value="text">نص عادي</option>
+                                        <option value="url">رابط موقع</option>
+                                        <option value="wifi">شبكة WiFi</option>
+                                        <option value="vcard">بطاقة اتصال</option>
+                                        <option value="email">بريد إلكتروني</option>
+                                        <option value="sms">رسالة نصية</option>
+                                        <option value="geo">موقع جغرافي</option>
+                                    </select>
+                                </div>
+
+                                <!-- حقل الإدخال الرئيسي -->
+                                <div class="form-group">
+                                    <label for="qrContent">
+                                        <i class="fas fa-font"></i> المحتوى
+                                    </label>
+                                    <textarea id="qrContent" class="form-control" rows="5" 
+                                              placeholder="أدخل النص أو الرابط هنا..."></textarea>
+                                    <small class="form-text">الحد الأقصى: 4000 حرف</small>
+                                </div>
+
+                                <!-- الحقول الديناميكية حسب النوع -->
+                                <div id="dynamicFields">
+                                    <!-- سيتم ملؤها تلقائياً حسب نوع المحتوى -->
+                                </div>
+
+                                <!-- عنوان QR -->
+                                <div class="form-group">
+                                    <label for="qrTitle">
+                                        <i class="fas fa-heading"></i> عنوان QR (اختياري)
+                                    </label>
+                                    <input type="text" id="qrTitle" class="form-control" 
+                                           placeholder="مثال: موقعنا الإلكتروني">
+                                </div>
+
+                                <!-- زر التوليد -->
+                                <div class="form-group">
+                                    <button id="generateBtn" class="btn btn-primary btn-block">
+                                        <i class="fas fa-bolt"></i> توليد QR Code
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- التخصيص السريع -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-paint-brush"></i> تخصيص سريع</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="qrSize">
+                                        <i class="fas fa-expand-alt"></i> الحجم
+                                    </label>
+                                    <input type="range" id="qrSize" min="5" max="20" value="10" class="form-range">
+                                    <div class="range-value">
+                                        <span id="sizeValue">10</span> بكسل
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="qrBorder">
+                                        <i class="fas fa-border-style"></i> الحدود
+                                    </label>
+                                    <input type="range" id="qrBorder" min="1" max="10" value="4" class="form-range">
+                                    <div class="range-value">
+                                        <span id="borderValue">4</span> مربعات
+                                    </div>
+                                </div>
+
+                                <div class="color-picker">
+                                    <label><i class="fas fa-palette"></i> الألوان</label>
+                                    <div class="color-grid">
+                                        <div class="color-option" data-color="#000000" title="أسود">
+                                            <div class="color-box" style="background-color: #000000;"></div>
+                                        </div>
+                                        <div class="color-option" data-color="#2196F3" title="أزرق">
+                                            <div class="color-box" style="background-color: #2196F3;"></div>
+                                        </div>
+                                        <div class="color-option" data-color="#4CAF50" title="أخضر">
+                                            <div class="color-box" style="background-color: #4CAF50;"></div>
+                                        </div>
+                                        <div class="color-option" data-color="#FF9800" title="برتقالي">
+                                            <div class="color-box" style="background-color: #FF9800;"></div>
+                                        </div>
+                                        <div class="color-option" data-color="#9C27B0" title="بنفسجي">
+                                            <div class="color-box" style="background-color: #9C27B0;"></div>
+                                        </div>
+                                        <div class="color-option" data-color="#F44336" title="أحمر">
+                                            <div class="color-box" style="background-color: #F44336;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- العمود الأيسر: المعاينة والإعدادات -->
+                    <div class="generator-main">
+                        <!-- معاينة QR -->
+                        <div class="card preview-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-eye"></i> المعاينة الحية</h3>
+                                <div class="card-actions">
+                                    <button id="refreshPreview" class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-sync-alt"></i> تحديث
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="qr-preview-container">
+                                    <div id="qrPreview">
+                                        <div class="qr-placeholder">
+                                            <i class="fas fa-qrcode"></i>
+                                            <p>سيظهر QR Code هنا بعد التوليد</p>
+                                        </div>
+                                    </div>
+                                    <div class="qr-info">
+                                        <div class="info-item">
+                                            <span class="info-label">الحجم:</span>
+                                            <span id="previewSize" class="info-value">300x300 px</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <span class="info-label">الألوان:</span>
+                                            <span id="previewColors" class="info-value">أسود / أبيض</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <span class="info-label">الحدود:</span>
+                                            <span id="previewBorder" class="info-value">4 مربعات</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- أزرار التحكم -->
+                                <div class="preview-controls">
+                                    <button id="downloadBtn" class="btn btn-success" disabled>
+                                        <i class="fas fa-download"></i> تحميل PNG
+                                    </button>
+                                    <button id="saveBtn" class="btn btn-primary" disabled>
+                                        <i class="fas fa-save"></i> حفظ في المكتبة
+                                    </button>
+                                    <button id="shareBtn" class="btn btn-info" disabled>
+                                        <i class="fas fa-share-alt"></i> مشاركة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- إعدادات متقدمة -->
+                        <div class="card advanced-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-sliders-h"></i> إعدادات متقدمة</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="advanced-grid">
+                                    <!-- ألوان مخصصة -->
+                                    <div class="form-group">
+                                        <label for="qrColor">لون QR</label>
+                                        <div class="color-input-group">
+                                            <input type="color" id="qrColor" value="#000000" class="form-control-color">
+                                            <input type="text" id="qrColorHex" value="#000000" class="form-control" maxlength="7">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="qrBgColor">لون الخلفية</label>
+                                        <div class="color-input-group">
+                                            <input type="color" id="qrBgColor" value="#FFFFFF" class="form-control-color">
+                                            <input type="text" id="qrBgColorHex" value="#FFFFFF" class="form-control" maxlength="7">
+                                        </div>
+                                    </div>
+
+                                    <!-- تصحيح الخطأ -->
+                                    <div class="form-group">
+                                        <label for="errorCorrection">تصحيح الخطأ</label>
+                                        <select id="errorCorrection" class="form-control">
+                                            <option value="L">منخفض (7%)</option>
+                                            <option value="M">متوسط (15%)</option>
+                                            <option value="Q">جيد (25%)</option>
+                                            <option value="H">عالي (30%)</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- إضافة شعار -->
+                                    <div class="form-group">
+                                        <label for="logoUpload">
+                                            <i class="fas fa-image"></i> إضافة شعار
+                                        </label>
+                                        <div class="upload-area" id="logoUploadArea">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <p>اسحب وأفلت صورة الشعار هنا</p>
+                                            <input type="file" id="logoUpload" accept="image/*" hidden>
+                                            <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('logoUpload').click()">
+                                                اختر ملف
+                                            </button>
+                                        </div>
+                                        <small class="form-text">الحجم الموصى به: 70x70 بكسل</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- لوحة التحكم -->
+            <section id="dashboard" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-tachometer-alt"></i> مكتبة QR Codes الخاصة بك
+                </h2>
+                
+                <div class="dashboard-controls">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchQr" placeholder="ابحث عن QR Code...">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="btn btn-sm btn-outline-primary active" data-filter="all">الكل</button>
+                        <button class="btn btn-sm btn-outline-primary" data-filter="today">اليوم</button>
+                        <button class="btn btn-sm btn-outline-primary" data-filter="popular">الأكثر مسحاً</button>
+                        <button class="btn btn-sm btn-outline-primary" data-filter="url">الروابط</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid" id="qrLibrary">
+                    <!-- سيتم ملؤها بالـ QR Codes من قاعدة البيانات -->
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h4>لا توجد QR Codes بعد</h4>
+                        <p>أنشئ أول QR Code باستخدام المنشئ أعلاه</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- التحليلات والإحصائيات -->
+            <section id="analytics" class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-line"></i> التحليلات والإحصائيات
+                </h2>
+                
+                <div class="analytics-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>نشاط المسح اليومي</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="dailyScansChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>توزيع أنواع QR</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="qrTypesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card stats-card">
+                        <div class="card-header">
+                            <h4>إحصائيات سريعة</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-icon success">
+                                        <i class="fas fa-qrcode"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="statsTotalQr">0</div>
+                                        <div class="stat-label">إجمالي QR</div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon primary">
+                                        <i class="fas fa-eye"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="statsTotalScans">0</div>
+                                        <div class="stat-label">إجمالي المسح</div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon warning">
+                                        <i class="fas fa-calendar-day"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="statsAvgScans">0</div>
+                                        <div class="stat-label">متوسط المسح/QR</div>
+                                    </div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-icon info">
+                                        <i class="fas fa-bolt"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="statsTodayCreated">0</div>
+                                        <div class="stat-label">QR اليوم</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4><i class="fas fa-qrcode"></i> QR Pro</h4>
+                    <p>منصة احترافية لإنشاء وإدارة رموز QR مع تحليلات متقدمة وتتبع كامل.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a href="#generator">إنشاء QR</a></li>
+                        <li><a href="#dashboard">المكتبة</a></li>
+                        <li><a href="#analytics">التحليلات</a></li>
+                        <li><a href="#">الدعم</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>التواصل</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2023 QR Code Generator Pro. جميع الحقوق محفوظة.</p>
+                <p>مطور بـ <i class="fas fa-heart" style="color: #e74c3c;"></i> باستخدام Flask & Python</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- الرسائل العائمة -->
+    <div id="toastContainer"></div>
+
+    <!-- إحضار المكتبات -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/qr-generator.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+</body>
+</html>
